@@ -3,7 +3,7 @@
 
 AMI_ID="ami-0055977a6e828a4f4"
 SG_ID="sg-053f31455ec16f16f" # replace with your SG ID
-Zones_ID="Z0708714Y42UV0BZXWWV"
+ZONE_ID="Z0708714Y42UV0BZXWWV"
 DOMAIN_NAME="daws-86s.uno"
 
 for instance in $@ #mongodb,redis, mysql,catalogue..
@@ -21,7 +21,7 @@ do
 
     echo "$instance: $IP"
 
-        aws route53 change-resource-record-sets \
+    aws route53 change-resource-record-sets \
     --hosted-zone-id $ZONE_ID \
     --change-batch '
     {

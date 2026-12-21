@@ -2,7 +2,7 @@
 
 
 AMI_ID="ami-0055977a6e828a4f4"
-SG_ID="sg-053f31455ec16f16f"
+SG_ID="sg-053f31455ec16f16f" # replace with your SG ID
 
 for instance in $@ #mongodb,redis, mysql,catalogue..
 do
@@ -11,7 +11,7 @@ do
         IP=(aws ec2 describe-instances --instance-ids $INSTANCE_ID --query 'Reservations[0].Instances[0].PrivateIpAddress' --output text)
     else
         IP=$(aws ec2 describe-instances --instance-ids $INSTANCE_ID --query 'Reservations[0].Instances[0].PublicIpAddress' --output text)
-    if
+    fi
 
     echo "$INSTANCE_ID: $IP"
 

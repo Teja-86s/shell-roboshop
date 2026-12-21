@@ -13,7 +13,7 @@ do
      # Get Private IP
     if [ $instance != "frontend" ]; then
         IP=$(aws ec2 describe-instances --instance-ids $INSTANCE_ID --query 'Reservations[0].Instances[0].PrivateIpAddress' --output text)
-        RECORD_NAME="$INSTANCE_ID.$DOMAIN_NAME" #instance.daws-86s.uno
+        RECORD_NAME="$instance.$DOMAIN_NAME" #instance.daws-86s.uno
     else
         IP=$(aws ec2 describe-instances --instance-ids $INSTANCE_ID --query 'Reservations[0].Instances[0].PublicIpAddress' --output text)
         RECORD_NAME="$DOMAIN_NAME" #daws-86s.uno

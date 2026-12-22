@@ -20,24 +20,27 @@ fi
 
 VALIDATE () {  # functions receive inputs through args just like shell script args and we need to call the functions individually then only it will execute
     if [ $1 -ne 0 ]; then
-        echo -e "Installing $2 ... $R FAILURE $N" | tee -a $LOG_FILE
+        echo -e "$2 ... $R FAILURE $N" | tee -a $LOG_FILE
         exit 1
     else
-        echo -e "Installing $2 ...$G SUCCESS $N" | tee -a $LOG_FILE
+        echo -e "$2 ...$G SUCCESS $N" | tee -a $LOG_FILE
     fi
 }
 
 cp mongo.repo /etc/yum.repos.d/mongo.repo
 VALIDATE $? "Adding Mongo repo"
 
-dnf install mongodb-org -y 
+dnf install mongodb-org -y &>>$LOG_FILE
 VALIDATE $? "installing MongoDB"
 
-systemctl enable mongod 
+systemctl enable mongod &>>$LOG_FILE
 VALIDATE $? "Enable MongoDB"
 
 systemctl start mongod 
 VALIDATE $? "Start MongoDB"
 
+sed -i 's/127.0.0.1/0.0.0.0/g' /etc/mongo.conf
+VALIDATE $? "Allowing remote connections to MongoDB"
+
 systemctl restart mongod
-VALIDATE $? "Restart MongoDB"
+VALIDATE $? "Restarted MongoDB"

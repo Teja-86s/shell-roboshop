@@ -32,24 +32,24 @@ VALIDATE () {  # functions receive inputs through args just like shell script ar
 
 #### NodeJS ###
 
-dnf module disable nodejs -y
+dnf module disable nodejs -y &>>$LOG_FILE
 VALIDATE $? "Disabling NodeJs"
 
-dnf module enable nodejs:20 -y
+dnf module enable nodejs:20 -y &>>$LOG_FILE
 VALIDATE $? "Enabling NodeJS 20"
 
-dnf install nodejs -y
+dnf install nodejs -y &>>$LOG_FILE
 VALIDATE $? "Installing NodeJS"
 
-id roboshop
+id roboshop &>>$LOG_FILE
 if [ $? -ne 0 ]; then
-    echo " useradd --system --home /app --shell /sbin/nologin --comment "roboshop system user" roboshop"
+    echo " useradd --system --home /app --shell /sbin/nologin --comment "roboshop system user" roboshop" &>>$LOG_FILE
     VALIDATE $? "Creating system user"
 else
     echo -e "User already exists... $Y SKIPPING $N"
-if
+fi
 
-mkdir /app 
+mkdir /app &>>$LOG_FILE
 VALIDATE $? "Creating Application Directory"
 
 curl -o /tmp/catalogue.zip https://roboshop-artifacts.s3.amazonaws.com/catalogue-v3.zip 
@@ -58,14 +58,14 @@ VALIDATE $? "Downloading catalogue application"
 cd /app 
 VALIDATE $? "Changing to app directory"
 
-rm -rf/app/*
+rm -rf /app/*
 VALIDATE $? "Removing default existing code"
 
-unzip /tmp/catalogue.zip
+unzip /tmp/catalogue.zip &>>$LOG_FILE
 VALIDATE $? "unzip catalogue service"
 
 
-npm install 
+npm install &>>$LOG_FILE
 VALIDATE $? "Install dependencies"
 
 cp $SCRIPT_DIR/catalogue.service /etc/systemd/system/catalogue.service
@@ -73,18 +73,18 @@ VALIDATE $? "Coppy systemctl service"
 
 systemctl daemon-reload
 
-systemctl enable catalogue 
+systemctl enable catalogue &>>$LOG_FILE
 VALIDATE $? "Enable catalogue service"
 
-cp mongo.repo /etc/yum.repos.d/mongo.repo
+cp $CRIPT_DIR/mongo.repo /etc/yum.repos.d/mongo.repo
 VALIDATE $? "Copy mongo repo"
 
-dnf install mongodb-mongosh -y
+dnf install mongodb-mongosh -y &>>$LOG_FILE
 VALIDATE $? "Installing MongoDB client"
 
 mongosh --host $MONGODB_HOST </app/db/master-data.js
 VALIDATE $? "Load catalogue products"
 
-systemctl restart catalogue
+systemctl restart catalogue &>>$LOG_FILE
 VALIDATE $? "Restarted catalogue"
 

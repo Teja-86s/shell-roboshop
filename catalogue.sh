@@ -58,7 +58,7 @@ VALIDATE $? "Downloading catalogue application"
 cd /app 
 VALIDATE $? "Changing to app directory"
 
-rm -rf /app/*
+rm -rf /app/*  #here were using this command rm -rf /app/* checks and remove the default existing code in app dir
 VALIDATE $? "Removing default existing code"
 
 unzip /tmp/catalogue.zip &>>$LOG_FILE
@@ -69,7 +69,7 @@ npm install &>>$LOG_FILE
 VALIDATE $? "Install dependencies"
 
 cp $SCRIPT_DIR/catalogue.service /etc/systemd/system/catalogue.service
-VALIDATE $? "Coppy systemctl service"
+VALIDATE $? "Copy systemctl service"
 
 systemctl daemon-reload
 
@@ -82,8 +82,13 @@ VALIDATE $? "Copy mongo repo"
 dnf install mongodb-mongosh -y &>>$LOG_FILE
 VALIDATE $? "Installing MongoDB client"
 
-mongosh --host $MONGODB_HOST </app/db/master-data.js
-VALIDATE $? "Load catalogue products"
+INDEX=$(mongodb mongodb.daws86s.fun --quiet --eval "db.getMongo().getDBNames().indexOf('catalogue')")
+if [ $INDEX -le 0 ]; then
+    mongosh --host $MONGODB_HOST </app/db/master-data.js &>>LOG_FILE
+    VALIDATE $? "Load catalogue products"
+else
+    echo -e "Catalogue products already loaded ... $Y SKIPPING $N"
+fi
 
 systemctl restart catalogue &>>$LOG_FILE
 VALIDATE $? "Restarted catalogue"
